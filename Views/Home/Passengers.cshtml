@@ -1,0 +1,149 @@
+@model List<TaxiConnectAssociation.Models.Passenger>
+@{
+    ViewData["Title"] = "Passengers";
+    var total = Model.Count;
+    var active = Model.Count(p => p.Status == "Active");
+}
+
+<div class="page-title-bar">
+    <div class="title-block">
+        <i class="fa-solid fa-users"></i>
+        <span>PASSENGER MANAGEMENT</span>
+    </div>
+</div>
+
+<div class="top-card">
+    <div class="top-card-left">
+        <div class="date-badge">
+            <i class="fa-solid fa-calendar-days"></i>
+            <span>Today, @DateTime.Now.ToString("dd MMMM yyyy")</span>
+        </div>
+    </div>
+    <div class="top-card-right">
+        <button class="export-btn" onclick="document.getElementById('addPassengerModal').style.display='flex'">+ Add Passenger</button>
+    </div>
+</div>
+
+<div class="kpi-grid">
+    <div class="kpi-card bookings-card"><h6>TOTAL PASSENGERS</h6><h1>@total</h1></div>
+    <div class="kpi-card trips-card"><h6>ACTIVE</h6><h1>@active</h1></div>
+    <div class="kpi-card drivers-card"><h6>TOTAL TRIPS</h6><h1>@Model.Sum(p => p.TotalTrips)</h1></div>
+    <div class="kpi-card complaints-card"><h6>TOTAL SPEND</h6><h1>R @Model.Sum(p => p.LifetimeSpend).ToString("N0")</h1></div>
+</div>
+
+<section class="passengers-section">
+    <div class="section-header">
+        <p class="section-label">All Passengers</p>
+    </div>
+    <div class="drivers-table-wrapper">
+        <table class="drivers-table">
+            <thead>
+                <tr>
+                    <th>Passenger</th>
+                    <th>Phone</th>
+                    <th>City</th>
+                    <th>Total Trips</th>
+                    <th>Lifetime Spend</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="7" style="text-align:center;padding:32px;color:#64748b">No passengers yet.</td></tr>
+                }
+                @foreach (var p in Model)
+                {
+                    var initials = string.Join("", p.FullName.Split(' ').Take(2).Select(n => n[0]));
+                    <tr>
+                        <td class="driver-name">
+                            <div class="driver-avatar">@initials</div>
+                            <span>@p.FullName</span>
+                        </td>
+                        <td>@p.Phone</td>
+                        <td>@p.City</td>
+                        <td>@p.TotalTrips</td>
+                        <td class="earnings">R @p.LifetimeSpend.ToString("N2")</td>
+                        <td><span class="status @p.Status.ToLower()">@p.Status</span></td>
+                        <td>
+                            <button class="btn-action edit-btn" onclick="openEditPassenger('@p.Id','@p.FullName','@p.Phone','@p.City','@p.TotalTrips','@p.LifetimeSpend','@p.Status')">Edit</button>
+                            <form method="post" asp-action="DeletePassenger" style="display:inline" onsubmit="return confirm('Delete @p.FullName?')">
+                                <input type="hidden" name="id" value="@p.Id" />
+                                <button type="submit" class="btn-action delete-btn">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- Add Passenger Modal -->
+<div id="addPassengerModal" class="modal-overlay" style="display:none">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3>Add Passenger</h3>
+            <button onclick="document.getElementById('addPassengerModal').style.display='none'" class="modal-close">&times;</button>
+        </div>
+        <form method="post" asp-action="AddPassenger">
+            <div class="modal-grid">
+                <div class="settings-field"><label>Full Name</label><input name="FullName" required class="form-control" /></div>
+                <div class="settings-field"><label>Phone</label><input name="Phone" class="form-control" /></div>
+                <div class="settings-field"><label>City</label><input name="City" class="form-control" /></div>
+                <div class="settings-field"><label>Status</label>
+                    <select name="Status" class="form-control">
+                        <option>Active</option><option>Idle</option><option>Inactive</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" onclick="document.getElementById('addPassengerModal').style.display='none'" class="btn-cancel">Cancel</button>
+                <button type="submit" class="export-btn">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Edit Passenger Modal -->
+<div id="editPassengerModal" class="modal-overlay" style="display:none">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3>Edit Passenger</h3>
+            <button onclick="document.getElementById('editPassengerModal').style.display='none'" class="modal-close">&times;</button>
+        </div>
+        <form method="post" asp-action="UpdatePassenger">
+            <input type="hidden" name="id" id="editPaxId" />
+            <div class="modal-grid">
+                <div class="settings-field"><label>Full Name</label><input name="FullName" id="editPaxName" required class="form-control" /></div>
+                <div class="settings-field"><label>Phone</label><input name="Phone" id="editPaxPhone" class="form-control" /></div>
+                <div class="settings-field"><label>City</label><input name="City" id="editPaxCity" class="form-control" /></div>
+                <div class="settings-field"><label>Total Trips</label><input name="TotalTrips" id="editPaxTrips" type="number" class="form-control" /></div>
+                <div class="settings-field"><label>Lifetime Spend</label><input name="LifetimeSpend" id="editPaxSpend" type="number" step="0.01" class="form-control" /></div>
+                <div class="settings-field"><label>Status</label>
+                    <select name="Status" id="editPaxStatus" class="form-control">
+                        <option>Active</option><option>Idle</option><option>Inactive</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" onclick="document.getElementById('editPassengerModal').style.display='none'" class="btn-cancel">Cancel</button>
+                <button type="submit" class="export-btn">Update</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function openEditPassenger(id, name, phone, city, trips, spend, status) {
+    document.getElementById('editPaxId').value = id;
+    document.getElementById('editPaxName').value = name;
+    document.getElementById('editPaxPhone').value = phone;
+    document.getElementById('editPaxCity').value = city;
+    document.getElementById('editPaxTrips').value = trips;
+    document.getElementById('editPaxSpend').value = spend;
+    document.getElementById('editPaxStatus').value = status;
+    document.getElementById('editPassengerModal').style.display = 'flex';
+}
+</script>

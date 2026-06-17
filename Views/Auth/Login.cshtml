@@ -1,0 +1,38 @@
+@{
+    ViewData["Title"] = "Login";
+}
+
+<h2 class="h5 fw-bold mb-1">Welcome back</h2>
+<p class="text-muted mb-4" style="font-size:14px">Sign in to your association account</p>
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger py-2 px-3" style="border-radius:12px;font-size:14px">
+        <i class="fa-solid fa-circle-exclamation me-2"></i>@ViewBag.Error
+    </div>
+}
+
+@if (ViewBag.Success != null)
+{
+    <div class="alert alert-success py-2 px-3" style="border-radius:12px;font-size:14px">
+        <i class="fa-solid fa-circle-check me-2"></i>@ViewBag.Success
+    </div>
+}
+
+<form method="post" action="/Auth/Login">
+    <div class="mb-3">
+        <label class="form-label fw-semibold" style="font-size:13px">Email address</label>
+        <input type="email" name="email" class="form-control auth-input"
+               placeholder="admin@association.co.za"
+               value="@(ViewBag.RegisteredEmail ?? "")" required />
+    </div>
+    <div class="mb-4">
+        <label class="form-label fw-semibold" style="font-size:13px">Password</label>
+        <input type="password" name="password" class="form-control auth-input" placeholder="••••••••" required />
+    </div>
+    <button type="submit" class="btn auth-btn w-100 mb-3">Sign In</button>
+    <p class="text-center text-muted mb-0" style="font-size:13px">
+        Don't have an account?
+        <a asp-controller="Auth" asp-action="Register" class="auth-link">Register here</a>
+    </p>
+</form>

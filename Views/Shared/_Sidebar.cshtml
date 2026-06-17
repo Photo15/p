@@ -1,0 +1,79 @@
+@{
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+}
+
+<div class="sidebar">
+
+    <div class="logo">
+        <i class="fa-solid fa-taxi"></i>
+        <span>TaxiConnect</span>
+    </div>
+
+    <ul>
+
+        <li class="@(currentAction == "Overview" ? "active" : "")">
+            <a asp-controller="Home" asp-action="Overview">
+                <i class="fa-solid fa-house"></i>
+                <span>Overview</span>
+            </a>
+        </li>
+
+        <li class="@(currentAction == "Bookings" ? "active" : "")">
+            <a asp-controller="Home" asp-action="Bookings">
+                <i class="fa-solid fa-calendar-check"></i>
+                <span>Bookings</span>
+            </a>
+        </li>
+
+        <li class="@(currentAction == "Drivers" ? "active" : "")">
+            <a asp-controller="Home" asp-action="Drivers">
+                <i class="fa-solid fa-car"></i>
+                <span>Drivers</span>
+            </a>
+        </li>
+
+        <li class="@(currentAction == "Passengers" ? "active" : "")">
+            <a asp-controller="Home" asp-action="Passengers">
+                <i class="fa-solid fa-users"></i>
+                <span>Passengers</span>
+            </a>
+        </li>
+
+        <li class="@(currentAction == "Complaints" ? "active" : "")">
+            <a asp-controller="Home" asp-action="Complaints">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <span>Complaints</span>
+            </a>
+        </li>
+
+        <li class="@(currentAction == "Reports" ? "active" : "")">
+            <a asp-controller="Home" asp-action="Reports">
+                <i class="fa-solid fa-chart-column"></i>
+                <span>Reports</span>
+            </a>
+        </li>
+
+        <li class="@(currentAction == "RankPerformance" ? "active" : "")">
+            <a asp-controller="Home" asp-action="RankPerformance">
+                <i class="fa-solid fa-ranking-star"></i>
+                <span>Rank Performance</span>
+            </a>
+        </li>
+
+        <li class="@(currentAction == "Settings" ? "active" : "")">
+            <a asp-controller="Home" asp-action="Settings">
+                <i class="fa-solid fa-gear"></i>
+                <span>Settings</span>
+            </a>
+        </li>
+
+        <li style="margin-top: auto; padding-top: 20px;">
+            <a asp-controller="Auth" asp-action="Logout" style="color:#f87171">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Logout</span>
+            </a>
+        </li>
+
+    </ul>
+
+</div>

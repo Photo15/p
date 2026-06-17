@@ -1,0 +1,79 @@
+@model List<TaxiConnectAssociation.Models.Driver>
+@{
+    ViewData["Title"] = "Rank Performance";
+    var topDriver = Model.FirstOrDefault();
+    double avgRating = Model.Any() ? Math.Round(Model.Average(d => d.Rating), 1) : 0;
+}
+
+<div class="page-title-bar">
+    <div class="title-block">
+        <i class="fa-solid fa-ranking-star"></i>
+        <span>RANK PERFORMANCE</span>
+    </div>
+</div>
+
+<div class="top-card">
+    <div class="top-card-left">
+        <div class="date-badge">
+            <i class="fa-solid fa-calendar-days"></i>
+            <span>Today, @DateTime.Now.ToString("dd MMMM yyyy")</span>
+        </div>
+    </div>
+    <div class="top-card-right">
+        <span style="color:#64748b;font-size:13px">Ranked by rating + trips + earnings</span>
+    </div>
+</div>
+
+<div class="kpi-grid">
+    <div class="kpi-card bookings-card">
+        <h6>TOP DRIVER</h6>
+        <h1 style="font-size:22px">@(topDriver?.FullName ?? "—")</h1>
+    </div>
+    <div class="kpi-card trips-card"><h6>RANKED DRIVERS</h6><h1>@Model.Count</h1></div>
+    <div class="kpi-card drivers-card"><h6>HIGHEST RATING</h6><h1>@(Model.Any() ? Model.Max(d => d.Rating).ToString("F1") : "—")</h1></div>
+    <div class="kpi-card complaints-card"><h6>AVERAGE RATING</h6><h1>@avgRating</h1></div>
+</div>
+
+<section class="rank-section">
+    <div class="section-header">
+        <p class="section-label">Driver Leaderboard</p>
+    </div>
+    <div class="rank-table-wrapper">
+        <table class="drivers-table rank-table">
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Driver</th>
+                    <th>Vehicle</th>
+                    <th>Rating</th>
+                    <th>Trips Today</th>
+                    <th>Earnings Today</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="7" style="text-align:center;padding:32px;color:#64748b">No drivers yet. Add drivers to see the leaderboard.</td></tr>
+                }
+                @{ int rank = 1; }
+                @foreach (var d in Model)
+                {
+                    var initials = string.Join("", d.FullName.Split(' ').Take(2).Select(n => n[0]));
+                    var badgeClass = rank == 1 ? "active" : rank <= 3 ? "idle" : "";
+                    var badge = rank == 1 ? "🥇 Top" : rank == 2 ? "🥈 2nd" : rank == 3 ? "🥉 3rd" : $"#{rank}";
+                    <tr>
+                        <td class="rank-cell">@rank</td>
+                        <td class="driver-name"><div class="driver-avatar">@initials</div><span>@d.FullName</span></td>
+                        <td>@d.Vehicle</td>
+                        <td class="rating">⭐ @d.Rating.ToString("F1")</td>
+                        <td>@d.TripsToday</td>
+                        <td class="earnings">R @d.EarningsToday.ToString("N2")</td>
+                        <td><span class="status @badgeClass">@badge</span></td>
+                    </tr>
+                    rank++;
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

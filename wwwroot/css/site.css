@@ -1,0 +1,75 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+
+.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+  color: var(--bs-secondary-color);
+  text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
+  text-align: start;
+}
+
+.auth-page {
+  background: linear-gradient(135deg, #082c60 0%, #0f4c84 55%, #1a77d5 100%);
+}
+
+.auth-card {
+  border: none;
+  border-radius: 1rem;
+}
+
+.auth-card .card-body {
+  background: #ffffff;
+}
+
+.auth-branding {
+  color: #0f4c84;
+}
+
+.auth-branding h1 {
+  font-weight: 700;
+}
+
+.auth-branding p {
+  color: #6c757d;
+}
+
+.auth-card .form-control {
+  border-radius: 0.75rem;
+}
+
+.auth-card .btn-primary {
+  background-color: #ffb400;
+  border-color: #ffb400;
+}
+
+.auth-card .btn-primary:hover,
+.auth-card .btn-primary:focus {
+  background-color: #e6a300;
+  border-color: #e6a300;
+}
+
+.auth-card .btn-outline-secondary {
+  border-radius: 0.75rem;
+}

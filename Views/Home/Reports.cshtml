@@ -1,0 +1,95 @@
+@model TaxiConnectAssociation.Services.OverviewStats
+@{
+    ViewData["Title"] = "Reports";
+    double resolutionRate = Model.TotalComplaints > 0
+        ? Math.Round((double)Model.ResolvedComplaints / Model.TotalComplaints * 100, 1) : 0;
+    double successRate = Model.TotalBookings > 0
+        ? Math.Round((double)Model.CompletedTrips / Model.TotalBookings * 100, 1) : 0;
+    double driverAvailability = Model.TotalDrivers > 0
+        ? Math.Round((double)Model.ActiveDrivers / Model.TotalDrivers * 100, 1) : 0;
+}
+
+<div class="page-title-bar">
+    <div class="title-block">
+        <i class="fa-solid fa-chart-column"></i>
+        <span>REPORTS</span>
+    </div>
+</div>
+
+<div class="top-card">
+    <div class="top-card-left">
+        <div class="date-badge">
+            <i class="fa-solid fa-calendar-days"></i>
+            <span>Today, @DateTime.Now.ToString("dd MMMM yyyy")</span>
+        </div>
+    </div>
+    <div class="top-card-right">
+        <span style="color:#64748b;font-size:13px">Live data from Firestore</span>
+    </div>
+</div>
+
+<div class="kpi-grid">
+    <div class="kpi-card bookings-card"><h6>TOTAL BOOKINGS</h6><h1>@Model.TotalBookings</h1><small>@Model.CompletedTrips completed</small></div>
+    <div class="kpi-card trips-card"><h6>TOTAL DRIVERS</h6><h1>@Model.TotalDrivers</h1><small>@Model.ActiveDrivers active</small></div>
+    <div class="kpi-card drivers-card"><h6>TOTAL PASSENGERS</h6><h1>@Model.TotalPassengers</h1></div>
+    <div class="kpi-card complaints-card"><h6>TOTAL COMPLAINTS</h6><h1>@Model.TotalComplaints</h1><small>@Model.ResolvedComplaints resolved</small></div>
+</div>
+
+<section class="reports-section">
+    <div class="section-header">
+        <p class="section-label">Report Summary</p>
+    </div>
+    <div class="report-cards-grid">
+        <div class="report-card">
+            <h4>Bookings Report</h4>
+            <p>Overview of booking volume and trip outcomes.</p>
+            <div class="report-metric"><span>Total Bookings</span><strong>@Model.TotalBookings</strong></div>
+            <div class="report-metric"><span>Completed Trips</span><strong>@Model.CompletedTrips</strong></div>
+            <div class="report-metric"><span>Success Rate</span><strong>@successRate%</strong></div>
+        </div>
+        <div class="report-card">
+            <h4>Driver Report</h4>
+            <p>Key driver metrics and operational status.</p>
+            <div class="report-metric"><span>Total Drivers</span><strong>@Model.TotalDrivers</strong></div>
+            <div class="report-metric"><span>Active</span><strong>@Model.ActiveDrivers</strong></div>
+            <div class="report-metric"><span>Availability</span><strong>@driverAvailability%</strong></div>
+        </div>
+        <div class="report-card wide-card">
+            <h4>Complaints Summary</h4>
+            <p>Breakdown by category from live data.</p>
+            @if (Model.ComplaintsByCategory.Any())
+            {
+                <div class="report-list">
+                    @foreach (var cat in Model.ComplaintsByCategory)
+                    {
+                        <div><span>@cat.Key</span><strong>@cat.Value</strong></div>
+                    }
+                </div>
+            }
+            else
+            {
+                <p style="color:#64748b;font-size:14px">No complaints logged yet.</p>
+            }
+            <div class="report-metric" style="margin-top:16px"><span>Resolution Rate</span><strong>@resolutionRate%</strong></div>
+        </div>
+    </div>
+</section>
+
+<section class="reports-section" style="margin-top:20px">
+    <div class="section-header">
+        <p class="section-label">Top Routes</p>
+    </div>
+    @if (Model.TopRoutes.Any())
+    {
+        <div class="report-list">
+            @foreach (var route in Model.TopRoutes)
+            {
+                <div><span>@route.Key</span><strong>@route.Value bookings</strong></div>
+            }
+        </div>
+    }
+    else
+    {
+        <p style="color:#64748b;font-size:14px;padding:16px 0">No route data yet — add bookings to see top routes.</p>
+    }
+</section>

@@ -1,0 +1,126 @@
+@{
+    ViewData["Title"] = "Settings";
+    var userEmail = ViewBag.UserEmail as string ?? "";
+}
+
+<div class="page-title-bar">
+    <div class="title-block">
+        <i class="fa-solid fa-building-columns"></i>
+        <span>SETTINGS</span>
+    </div>
+</div>
+
+<div class="top-card">
+    <div class="top-card-left">
+        <div class="date-badge">
+            <i class="fa-solid fa-calendar-days"></i>
+            <span>Today, @DateTime.Now.ToString("dd MMMM yyyy")</span>
+        </div>
+        <button class="date-select">
+            Account Settings
+            <i class="fa-solid fa-chevron-down"></i>
+        </button>
+    </div>
+
+    <div class="top-card-right">
+        <button class="export-btn">Save Changes</button>
+        <a href="#" class="icon-btn">
+            <i class="fa-regular fa-bell"></i>
+            <span class="notification-dot"></span>
+        </a>
+        <a href="#" class="icon-btn profile-btn">
+            <i class="fa-regular fa-circle-user"></i>
+        </a>
+    </div>
+</div>
+
+<section class="settings-section">
+    <div class="section-header">
+        <div>
+            <p class="section-label">Settings</p>
+        </div>
+        <div class="date-filter">
+            <span>Manage your application preferences</span>
+        </div>
+    </div>
+
+    <div class="settings-grid">
+        <div class="settings-card">
+            <h4>Profile Settings</h4>
+            <div class="settings-field">
+                <label>Full Name</label>
+                <input type="text" value="TaxiConnect Admin" />
+            </div>
+            <div class="settings-field">
+                <label>Email Address</label>
+                <input type="email" value="@userEmail" readonly style="background:#f1f5f9;cursor:not-allowed" />
+            </div>
+            <div class="settings-field">
+                <label>Phone Number</label>
+                <input type="text" placeholder="+27 71 234 5678" />
+            </div>
+        </div>
+
+        <div class="settings-card">
+            <h4>Account Preferences</h4>
+            <div class="settings-field">
+                <label>Language</label>
+                <select>
+                    <option>English</option>
+                    <option>isiZulu</option>
+                    <option>Sesotho</option>
+                    <option>Afrikaans</option>
+                </select>
+            </div>
+            <div class="settings-field">
+                <label>Time Format</label>
+                <select>
+                    <option>24-hour</option>
+                    <option>12-hour</option>
+                </select>
+            </div>
+            <div class="settings-field">
+                <label>Default Dashboard</label>
+                <select>
+                    <option>Overview</option>
+                    <option>Bookings</option>
+                    <option>Drivers</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="settings-card wide-card">
+            <h4>Notification Settings</h4>
+            <div class="settings-switch">
+                <div>
+                    <span>Email Notifications</span>
+                    <small>Receive weekly status summaries.</small>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" checked />
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <div class="settings-switch">
+                <div>
+                    <span>SMS Alerts</span>
+                    <small>Get urgent alerts by SMS.</small>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" />
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <div class="settings-switch">
+                <div>
+                    <span>Push Notifications</span>
+                    <small>Receive app updates instantly.</small>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" checked />
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+    </div>
+</section>

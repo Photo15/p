@@ -1,0 +1,149 @@
+﻿@model TaxiConnectAssociation.Services.OverviewStats
+@{
+    ViewData["Title"] = "Association Dashboard";
+    int activeDrivers = Model.ActiveDrivers;
+    int totalDrivers = Model.TotalDrivers;
+    int idleDrivers = Model.IdleDrivers;
+    int inactiveDrivers = Model.InactiveDrivers;
+    double activePct = totalDrivers > 0 ? Math.Round((double)activeDrivers / totalDrivers * 100) : 0;
+    double idlePct = totalDrivers > 0 ? Math.Round((double)idleDrivers / totalDrivers * 100) : 0;
+    double inactivePct = totalDrivers > 0 ? Math.Round((double)inactiveDrivers / totalDrivers * 100) : 0;
+    double successRate = Model.TotalBookings > 0 ? Math.Round((double)Model.CompletedTrips / Model.TotalBookings * 100, 1) : 0;
+}
+
+<div class="page-title-bar">
+    <div class="title-block">
+        <i class="fa-solid fa-building-columns"></i>
+        <span>ASSOCIATION DASHBOARD</span>
+    </div>
+</div>
+
+<div class="top-card">
+    <div class="top-card-left">
+        <div class="date-badge">
+            <i class="fa-solid fa-calendar-days"></i>
+            <span>Today, @DateTime.Now.ToString("dd MMMM yyyy")</span>
+        </div>
+    </div>
+    <div class="top-card-right">
+        <a asp-action="Drivers" asp-controller="Home" class="export-btn" style="text-decoration:none">Manage Drivers</a>
+        <a asp-controller="Auth" asp-action="Logout" class="icon-btn" title="Logout">
+            <i class="fa-solid fa-right-from-bracket" style="color:#ef4444"></i>
+        </a>
+    </div>
+</div>
+
+<div class="kpi-grid">
+    <div class="kpi-card bookings-card">
+        <h6>TOTAL BOOKINGS</h6>
+        <h1>@Model.TotalBookings</h1>
+        <small>@Model.CompletedTrips completed</small>
+    </div>
+    <div class="kpi-card trips-card">
+        <h6>COMPLETED TRIPS</h6>
+        <h1>@Model.CompletedTrips</h1>
+        <small>@successRate% success rate</small>
+    </div>
+    <div class="kpi-card drivers-card">
+        <h6>ACTIVE DRIVERS</h6>
+        <h1>@Model.ActiveDrivers</h1>
+        <small>of @Model.TotalDrivers total drivers</small>
+    </div>
+    <div class="kpi-card complaints-card">
+        <h6>OPEN COMPLAINTS</h6>
+        <h1>@Model.OpenComplaints</h1>
+        <small>@Model.TotalComplaints total logged</small>
+    </div>
+</div>
+
+<div class="dashboard-grid">
+    <section class="chart-card">
+        <div class="section-header">
+            <div><p class="section-label">Top Routes</p></div>
+        </div>
+        @if (Model.TopRoutes.Any())
+        {
+            <ul class="top-routes">
+                @foreach (var route in Model.TopRoutes)
+                {
+                    <li><span>@route.Key</span><strong>@route.Value</strong></li>
+                }
+            </ul>
+        }
+        else
+        {
+            <p class="text-muted" style="font-size:14px;padding:20px 0">No bookings yet. Add bookings to see route data.</p>
+        }
+    </section>
+
+    <section class="routes-card">
+        <div class="section-header">
+            <div><p class="section-label">Complaints by Category</p></div>
+        </div>
+        @if (Model.ComplaintsByCategory.Any())
+        {
+            <ul class="complaints-list">
+                @{ int maxCount = Model.ComplaintsByCategory.Values.DefaultIfEmpty(1).Max(); }
+                @foreach (var cat in Model.ComplaintsByCategory)
+                {
+                    var pct = (int)Math.Round((double)cat.Value / maxCount * 100);
+                    <li>
+                        <div class="complaint-label">@cat.Key</div>
+                        <div class="complaint-bar-wrap">
+                            <span class="complaint-bar" style="--bar-width: @(pct)%"></span>
+                        </div>
+                        <strong>@cat.Value</strong>
+                    </li>
+                }
+            </ul>
+        }
+        else
+        {
+            <p class="text-muted" style="font-size:14px;padding:20px 0">No complaints logged yet.</p>
+        }
+    </section>
+</div>
+
+<div class="dashboard-grid bottom-grid">
+    <section class="performance-card">
+        <div class="section-header">
+            <div><p class="section-label">Driver Status</p></div>
+        </div>
+        <div class="performance-main">
+            <div class="performance-chart">
+                <div class="performance-ring">
+                    <div class="performance-ring-content">
+                        <div class="performance-value">@Model.TotalDrivers</div>
+                        <div class="performance-ring-label">Total Drivers</div>
+                    </div>
+                </div>
+            </div>
+            <div class="performance-legend">
+                <div class="legend-item">
+                    <div class="legend-label"><span class="legend-dot active"></span><span>Active</span></div>
+                    <span class="legend-count">@activeDrivers (@activePct%)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-label"><span class="legend-dot idle"></span><span>Idle</span></div>
+                    <span class="legend-count">@idleDrivers (@idlePct%)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-label"><span class="legend-dot inactive"></span><span>Inactive</span></div>
+                    <span class="legend-count">@inactiveDrivers (@inactivePct%)</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="complaints-card">
+        <div class="section-header">
+            <div><p class="section-label">Quick Stats</p></div>
+        </div>
+        <ul class="top-routes">
+            <li><span>Total Passengers</span><strong>@Model.TotalPassengers</strong></li>
+            <li><span>Resolved Complaints</span><strong>@Model.ResolvedComplaints</strong></li>
+            <li><span>Escalated Complaints</span><strong>@Model.EscalatedComplaints</strong></li>
+            <li><span>Pending Bookings</span><strong>@(Model.TotalBookings - Model.CompletedTrips)</strong></li>
+        </ul>
+    </section>
+</div>
