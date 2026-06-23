@@ -55,6 +55,11 @@ namespace TaxiConnectAssociation.Services
             await _db.Collection("drivers").Document(id).SetAsync(driver);
         }
 
+        public async Task UpdateDriverStatusAsync(string id, string status)
+        {
+            await _db.Collection("drivers").Document(id).UpdateAsync("Status", status);
+        }
+
         public async Task DeleteDriverAsync(string id)
         {
             await _db.Collection("drivers").Document(id).DeleteAsync();
@@ -121,6 +126,15 @@ namespace TaxiConnectAssociation.Services
             return doc.Id;
         }
 
+        public async Task<Booking?> GetBookingAsync(string id)
+        {
+            var doc = await _db.Collection("bookings").Document(id).GetSnapshotAsync();
+            if (!doc.Exists) return null;
+            var booking = doc.ConvertTo<Booking>();
+            booking.Id = doc.Id;
+            return booking;
+        }
+
         public async Task UpdateBookingStatusAsync(string id, string status)
         {
             await _db.Collection("bookings").Document(id).UpdateAsync("Status", status);
@@ -173,13 +187,19 @@ namespace TaxiConnectAssociation.Services
             return new OverviewStats
             {
                 TotalBookings = bookings.Count,
-                CompletedTrips = bookings.Count(b => b.Status == "Completed"),
+                CompletedTrips = drivers.Sum(d => d.TotalTripsCompleted),
                 ActiveDrivers = drivers.Count(d => d.Status == "Active"),
+                LoadingDrivers = drivers.Count(d => d.Status == "Loading"),
+                DepartedDrivers = drivers.Count(d => d.Status == "Departed"),
+                ArrivedDrivers = drivers.Count(d => d.Status == "Arrived"),
                 OpenComplaints = complaints.Count(c => c.Status == "Pending" || c.Status == "In Progress"),
                 TotalDrivers = drivers.Count,
+                AvailableDrivers = drivers.Count(d => d.Status == "Available"),
+                PendingDrivers = drivers.Count(d => d.Status == "Pending"),
                 IdleDrivers = drivers.Count(d => d.Status == "Idle"),
                 InactiveDrivers = drivers.Count(d => d.Status == "Inactive"),
                 TotalPassengers = passengers.Count,
+                PassengersTransported = drivers.Sum(d => d.TotalPassengersTransported),
                 TotalComplaints = complaints.Count,
                 ResolvedComplaints = complaints.Count(c => c.Status == "Resolved"),
                 EscalatedComplaints = complaints.Count(c => c.Status == "Escalated"),
@@ -203,11 +223,17 @@ namespace TaxiConnectAssociation.Services
         public int TotalBookings { get; set; }
         public int CompletedTrips { get; set; }
         public int ActiveDrivers { get; set; }
+        public int LoadingDrivers { get; set; }
+        public int DepartedDrivers { get; set; }
+        public int ArrivedDrivers { get; set; }
+        public int AvailableDrivers { get; set; }
+        public int PendingDrivers { get; set; }
         public int OpenComplaints { get; set; }
         public int TotalDrivers { get; set; }
         public int IdleDrivers { get; set; }
         public int InactiveDrivers { get; set; }
         public int TotalPassengers { get; set; }
+        public int PassengersTransported { get; set; }
         public int TotalComplaints { get; set; }
         public int ResolvedComplaints { get; set; }
         public int EscalatedComplaints { get; set; }

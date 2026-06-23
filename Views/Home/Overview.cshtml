@@ -3,9 +3,13 @@
     ViewData["Title"] = "Association Dashboard";
     int activeDrivers = Model.ActiveDrivers;
     int totalDrivers = Model.TotalDrivers;
+    int availableDrivers = Model.AvailableDrivers;
+    int pendingDrivers = Model.PendingDrivers;
     int idleDrivers = Model.IdleDrivers;
     int inactiveDrivers = Model.InactiveDrivers;
     double activePct = totalDrivers > 0 ? Math.Round((double)activeDrivers / totalDrivers * 100) : 0;
+    double availablePct = totalDrivers > 0 ? Math.Round((double)availableDrivers / totalDrivers * 100) : 0;
+    double pendingPct = totalDrivers > 0 ? Math.Round((double)pendingDrivers / totalDrivers * 100) : 0;
     double idlePct = totalDrivers > 0 ? Math.Round((double)idleDrivers / totalDrivers * 100) : 0;
     double inactivePct = totalDrivers > 0 ? Math.Round((double)inactiveDrivers / totalDrivers * 100) : 0;
     double successRate = Model.TotalBookings > 0 ? Math.Round((double)Model.CompletedTrips / Model.TotalBookings * 100, 1) : 0;
@@ -45,9 +49,9 @@
         <small>@successRate% success rate</small>
     </div>
     <div class="kpi-card drivers-card">
-        <h6>ACTIVE DRIVERS</h6>
-        <h1>@Model.ActiveDrivers</h1>
-        <small>of @Model.TotalDrivers total drivers</small>
+        <h6>AVAILABLE DRIVERS</h6>
+        <h1>@availableDrivers</h1>
+        <small>from @Model.TotalDrivers total drivers</small>
     </div>
     <div class="kpi-card complaints-card">
         <h6>OPEN COMPLAINTS</h6>
@@ -122,6 +126,14 @@
                 <div class="legend-item">
                     <div class="legend-label"><span class="legend-dot active"></span><span>Active</span></div>
                     <span class="legend-count">@activeDrivers (@activePct%)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-label"><span class="legend-dot available"></span><span>Available</span></div>
+                    <span class="legend-count">@availableDrivers (@availablePct%)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-label"><span class="legend-dot pending"></span><span>Pending</span></div>
+                    <span class="legend-count">@pendingDrivers (@pendingPct%)</span>
                 </div>
                 <div class="legend-item">
                     <div class="legend-label"><span class="legend-dot idle"></span><span>Idle</span></div>

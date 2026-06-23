@@ -408,6 +408,8 @@ body {
 }
 
 .legend-dot.active   { background: #22c55e; }
+.legend-dot.available { background: #10b981; }
+.legend-dot.pending   { background: #f59e0b; }
 .legend-dot.idle     { background: #fbbf24; }
 .legend-dot.inactive { background: #ef4444; }
 
@@ -651,6 +653,7 @@ body {
 .status.cancelled  { color: #ef4444; }
 .status.escalated  { color: #ef4444; }
 .status.active     { color: #22c55e; }
+.status.available  { color: #10b981; }
 .status.idle       { color: #f59e0b; }
 .status.inactive   { color: #ef4444; }
 
@@ -809,6 +812,9 @@ body {
 .edit-btn   { background: #eff6ff; color: #2563eb; }
 .edit-btn:hover { background: #dbeafe; }
 
+.available-btn { background: #dcfce7; color: #047857; }
+.available-btn:hover { background: #bbf7d0; }
+
 .delete-btn { background: #fef2f2; color: #ef4444; }
 .delete-btn:hover { background: #fee2e2; }
 
@@ -822,15 +828,55 @@ body {
     cursor: pointer;
 }
 
-.status-select {
+.status-select, .action-select {
     border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    padding: 6px 10px;
+    border-radius: 12px;
+    padding: 8px 10px;
     font-size: 13px;
     font-weight: 600;
-    background: #f8fafc;
+    background: #ffffff;
     color: #334e68;
     cursor: pointer;
+}
+
+.driver-search-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+    align-items: center;
+}
+
+.search-input {
+    border: 1px solid #cbd5e1;
+    border-radius: 14px;
+    padding: 10px 14px;
+    min-width: 250px;
+    background: #f8fafc;
+    color: #334e68;
+}
+
+.search-btn,
+.clear-btn {
+    border: none;
+    border-radius: 14px;
+    padding: 10px 18px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.search-btn {
+    background: #2563eb;
+    color: white;
+}
+
+.clear-btn {
+    background: #f1f5f9;
+    color: #64748b;
 }
 
 /* ── Form controls ── */

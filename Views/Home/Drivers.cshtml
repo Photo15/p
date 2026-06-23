@@ -2,9 +2,10 @@
 @{
     ViewData["Title"] = "Drivers";
     var total = Model.Count;
-    var active = Model.Count(d => d.Status == "Active");
-    var idle = Model.Count(d => d.Status == "Idle");
-    var inactive = Model.Count(d => d.Status == "Inactive");
+    var available = Model.Count(d => d.Status == "Available");
+    var loading = Model.Count(d => d.Status == "Loading");
+    var departed = Model.Count(d => d.Status == "Departed");
+    var arrived = Model.Count(d => d.Status == "Arrived");
 }
 
 <div class="page-title-bar">
@@ -30,14 +31,27 @@
 
 <div class="kpi-grid">
     <div class="kpi-card bookings-card"><h6>TOTAL DRIVERS</h6><h1>@total</h1></div>
-    <div class="kpi-card trips-card"><h6>ACTIVE</h6><h1>@active</h1></div>
-    <div class="kpi-card drivers-card"><h6>IDLE</h6><h1>@idle</h1></div>
-    <div class="kpi-card complaints-card"><h6>INACTIVE</h6><h1>@inactive</h1></div>
+    <div class="kpi-card trips-card"><h6>AVAILABLE</h6><h1>@available</h1></div>
+    <div class="kpi-card drivers-card"><h6>LOADING</h6><h1>@loading</h1></div>
+    <div class="kpi-card complaints-card"><h6>DEPARTED</h6><h1>@departed</h1></div>
+</div>
+<div class="kpi-grid">
+    <div class="kpi-card bookings-card"><h6>ARRIVED</h6><h1>@arrived</h1></div>
 </div>
 
 <section class="drivers-section">
     <div class="section-header">
         <p class="section-label">All Drivers</p>
+    </div>
+    <div class="driver-search-row">
+        <form method="get" asp-action="Drivers" class="driver-search-form">
+            <input type="text" name="search" class="search-input" placeholder="Search driver name or licence plate" value="@(ViewBag.Search ?? "")" />
+            <button type="submit" class="search-btn">Search</button>
+            @if (!string.IsNullOrWhiteSpace(ViewBag.Search as string))
+            {
+                <a href="@Url.Action("Drivers", "Home")" class="clear-btn">Clear</a>
+            }
+        </form>
     </div>
     <div class="drivers-table-wrapper">
         <table class="drivers-table">
@@ -48,8 +62,9 @@
                     <th>License Plate</th>
                     <th>Phone</th>
                     <th>Rating</th>
-                    <th>Trips Today</th>
-                    <th>Earnings</th>
+                    <th>Taxi Rank</th>
+                    <th>Route</th>
+                    <th>Passengers</th>
                     <th>Status</th>
                     <th>Actions</th>
                 </tr>
@@ -67,19 +82,36 @@
                             <div class="driver-avatar">@initials</div>
                             <span>@d.FullName</span>
                         </td>
-                        <td>@d.Vehicle</td>
-                        <td class="license-plate">@d.LicensePlate</td>
-                        <td>@d.Phone</td>
-                        <td class="rating">⭐ @d.Rating.ToString("F1")</td>
-                        <td>@d.TripsToday</td>
-                        <td class="earnings">R @d.EarningsToday.ToString("N2")</td>
-                        <td><span class="status @d.Status.ToLower()">@d.Status</span></td>
+                        <td>@(string.IsNullOrWhiteSpace(d.Vehicle) ? "—" : d.Vehicle)</td>
+                        <td class="license-plate">@(string.IsNullOrWhiteSpace(d.LicensePlate) ? "—" : d.LicensePlate)</td>
+                        <td>@(string.IsNullOrWhiteSpace(d.Phone) ? "—" : d.Phone)</td>
+                        <td class="rating">⭐ @(d.Rating > 0 ? d.Rating.ToString("F1") : "—")</td>
+                        <td>@(string.IsNullOrWhiteSpace(d.TaxiRank) ? "—" : d.TaxiRank)</td>
+                        <td>@(string.IsNullOrWhiteSpace(d.Route) ? "—" : d.Route)</td>
+                        <td>@d.PassengersOnboard</td>
+                        <td><span class="status @d.Status.ToLower().Replace(" ", "-")">@(string.IsNullOrWhiteSpace(d.Status) ? "Unknown" : d.Status)</span></td>
                         <td>
-                            <button class="btn-action edit-btn" onclick="openEditDriver('@d.Id','@d.FullName','@d.Vehicle','@d.LicensePlate','@d.Phone','@d.Rating','@d.TripsToday','@d.EarningsToday','@d.Status')">Edit</button>
-                            <form method="post" asp-action="DeleteDriver" style="display:inline" onsubmit="return confirm('Delete @d.FullName?')">
+                            <select class="action-select" data-driver-id="@d.Id" data-driver-name="@d.FullName" data-driver-vehicle="@d.Vehicle" data-driver-plate="@d.LicensePlate" data-driver-phone="@d.Phone" data-driver-rating="@d.Rating" data-driver-trips="@d.TripsToday" data-driver-earnings="@d.EarningsToday" data-driver-status="@d.Status" data-driver-taxirank="@d.TaxiRank" data-driver-route="@d.Route" data-driver-passengers="@d.PassengersOnboard" onchange="onDriverActionChange(this)">
+                                <option value="">Actions</option>
+                                <option value="Available">Available</option>
+                                <option value="Loading">Loading</option>
+                                <option value="Departed">Departed</option>
+                                <option value="Arrived">Arrived</option>
+                                <option value="Call Driver">Call Driver</option>
+                                <option value="Edit">Edit</option>
+                                <option value="Delete">Delete</option>
+                            </select>
+                            <span id="actionLabel-@d.Id" class="action-label"></span>
+                            <input type="hidden" id="selectedAction-@d.Id" value="" />
+                            <form id="statusForm-@d.Id" method="post" asp-action="UpdateDriverStatus" style="display:none">
                                 <input type="hidden" name="id" value="@d.Id" />
-                                <button type="submit" class="btn-action delete-btn">Delete</button>
+                                <input type="hidden" name="status" id="statusInput-@d.Id" value="Available" />
                             </form>
+                            <form id="deleteForm-@d.Id" method="post" asp-action="DeleteDriver" style="display:none">
+                                <input type="hidden" name="id" value="@d.Id" />
+                            </form>
+                            <button id="saveAction-@d.Id" class="btn-action save-btn" type="button" onclick="performDriverAction('@d.Id')" disabled>Save</button>
+                            <button class="btn-action edit-btn" type="button" onclick="openEditDriver('@d.Id','@d.FullName','@d.Vehicle','@d.LicensePlate','@d.Phone','@d.Rating','@d.TripsToday','@d.EarningsToday','@d.Status','@d.TaxiRank','@d.Route','@d.PassengersOnboard','@d.MarshalName')">Edit</button>
                         </td>
                     </tr>
                 }
@@ -102,9 +134,16 @@
                 <div class="settings-field"><label>License Plate</label><input name="LicensePlate" required class="form-control" /></div>
                 <div class="settings-field"><label>Phone</label><input name="Phone" class="form-control" /></div>
                 <div class="settings-field"><label>Rating (1-5)</label><input name="Rating" type="number" step="0.1" min="1" max="5" value="5.0" class="form-control" /></div>
+                <div class="settings-field"><label>Taxi Rank</label><input name="TaxiRank" class="form-control" /></div>
+                <div class="settings-field"><label>Route</label><input name="Route" class="form-control" /></div>
+                <div class="settings-field"><label>Passengers Onboard</label><input name="PassengersOnboard" type="number" min="0" value="0" class="form-control" /></div>
                 <div class="settings-field"><label>Status</label>
                     <select name="Status" class="form-control">
-                        <option>Active</option><option>Idle</option><option>Inactive</option>
+                        <option>Available</option>
+                        <option>Loading</option>
+                        <option>Departed</option>
+                        <option>Arrived</option>
+                        <option>Inactive</option>
                     </select>
                 </div>
             </div>
@@ -131,11 +170,18 @@
                 <div class="settings-field"><label>License Plate</label><input name="LicensePlate" id="editLicensePlate" required class="form-control" /></div>
                 <div class="settings-field"><label>Phone</label><input name="Phone" id="editPhone" class="form-control" /></div>
                 <div class="settings-field"><label>Rating</label><input name="Rating" id="editRating" type="number" step="0.1" min="1" max="5" class="form-control" /></div>
+                <div class="settings-field"><label>Taxi Rank</label><input name="TaxiRank" id="editTaxiRank" class="form-control" /></div>
+                <div class="settings-field"><label>Route</label><input name="Route" id="editRoute" class="form-control" /></div>
+                <div class="settings-field"><label>Passengers Onboard</label><input name="PassengersOnboard" id="editPassengers" type="number" min="0" class="form-control" /></div>
                 <div class="settings-field"><label>Trips Today</label><input name="TripsToday" id="editTrips" type="number" class="form-control" /></div>
                 <div class="settings-field"><label>Earnings Today</label><input name="EarningsToday" id="editEarnings" type="number" step="0.01" class="form-control" /></div>
                 <div class="settings-field"><label>Status</label>
                     <select name="Status" id="editStatus" class="form-control">
-                        <option>Active</option><option>Idle</option><option>Inactive</option>
+                        <option>Available</option>
+                        <option>Loading</option>
+                        <option>Departed</option>
+                        <option>Arrived</option>
+                        <option>Inactive</option>
                     </select>
                 </div>
             </div>
@@ -148,16 +194,84 @@
 </div>
 
 <script>
-function openEditDriver(id, name, vehicle, plate, phone, rating, trips, earnings, status) {
+function openEditDriver(id, name, vehicle, plate, phone, rating, trips, earnings, status, taxiRank, route, passengers) {
     document.getElementById('editDriverId').value = id;
     document.getElementById('editFullName').value = name;
     document.getElementById('editVehicle').value = vehicle;
     document.getElementById('editLicensePlate').value = plate;
     document.getElementById('editPhone').value = phone;
     document.getElementById('editRating').value = rating;
+    document.getElementById('editTaxiRank').value = taxiRank || '';
+    document.getElementById('editRoute').value = route || '';
+    document.getElementById('editPassengers').value = passengers || 0;
     document.getElementById('editTrips').value = trips;
     document.getElementById('editEarnings').value = earnings;
     document.getElementById('editStatus').value = status;
     document.getElementById('editDriverModal').style.display = 'flex';
+}
+
+function onDriverActionChange(select) {
+    var action = select.value;
+    if (!action) return;
+    var driverId = select.dataset.driverId;
+    var driverName = select.dataset.driverName;
+    var actionLabel = document.getElementById('actionLabel-' + driverId);
+    var saveButton = document.getElementById('saveAction-' + driverId);
+    var hiddenAction = document.getElementById('selectedAction-' + driverId);
+
+    if (action === 'Edit') {
+        openEditDriver(
+            driverId,
+            select.dataset.driverName,
+            select.dataset.driverVehicle,
+            select.dataset.driverPlate,
+            select.dataset.driverPhone,
+            select.dataset.driverRating,
+            select.dataset.driverTrips,
+            select.dataset.driverEarnings,
+            select.dataset.driverStatus,
+            select.dataset.driverTaxirank,
+            select.dataset.driverRoute,
+            select.dataset.driverPassengers);
+        select.value = '';
+        return;
+    }
+
+    if (action === 'Delete') {
+        if (confirm('Delete ' + driverName + '?')) {
+            document.getElementById('deleteForm-' + driverId).submit();
+        } else {
+            select.value = '';
+        }
+        return;
+    }
+
+    if (action === 'Call Driver') {
+        window.location.href = 'tel:' + select.dataset.driverPhone;
+        select.value = '';
+        return;
+    }
+
+    if (action === 'Available' || action === 'Loading' || action === 'Departed' || action === 'Arrived') {
+        hiddenAction.value = action;
+        if (actionLabel) {
+            actionLabel.textContent = 'Ready to save: ' + action;
+        }
+        if (saveButton) {
+            saveButton.disabled = false;
+        }
+        select.value = '';
+        return;
+    }
+}
+
+function performDriverAction(driverId) {
+    var action = document.getElementById('selectedAction-' + driverId).value;
+    if (!action) return;
+    var statusInput = document.getElementById('statusInput-' + driverId);
+    if (statusInput) {
+        statusInput.value = action;
+        document.getElementById('statusForm-' + driverId).submit();
+    }
 }
 </script>

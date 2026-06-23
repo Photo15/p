@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using System.Linq;
 using TaxiConnectAssociation.Models;
 using TaxiConnectAssociation.Services;
 
@@ -52,7 +53,12 @@ namespace TaxiConnectAssociation.Controllers
         public async Task<IActionResult> UpdateBookingStatus(string id, string status)
         {
             var auth = CheckAuth(); if (auth != null) return auth;
+            var booking = await _db.GetBookingAsync(id);
             await _db.UpdateBookingStatusAsync(id, status);
+            if (booking != null && status == "Completed" && !string.IsNullOrEmpty(booking.DriverId))
+            {
+                await _db.UpdateDriverStatusAsync(booking.DriverId, "Pending");
+            }
             return RedirectToAction("Bookings");
         }
 
@@ -66,10 +72,18 @@ namespace TaxiConnectAssociation.Controllers
 
         // ── DRIVERS ──────────────────────────────────────────────
 
-        public async Task<IActionResult> Drivers()
+        public async Task<IActionResult> Drivers(string search = "")
         {
             var auth = CheckAuth(); if (auth != null) return auth;
             var drivers = await _db.GetDriversAsync();
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                drivers = drivers
+                    .Where(d => d.FullName.Contains(search, StringComparison.OrdinalIgnoreCase)
+                             || d.LicensePlate.Contains(search, StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+            }
+            ViewBag.Search = search;
             return View(drivers);
         }
 
@@ -85,6 +99,38 @@ namespace TaxiConnectAssociation.Controllers
         public async Task<IActionResult> UpdateDriver(string id, Driver driver)
         {
             var auth = CheckAuth(); if (auth != null) return auth;
+            await _db.UpdateDriverAsync(id, driver);
+            return RedirectToAction("Drivers");
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> UpdateDriverStatus(string id, string status)
+        {
+            var auth = CheckAuth(); if (auth != null) return auth;
+            var driver = await _db.GetDriverAsync(id);
+            if (driver == null) return RedirectToAction("Drivers");
+
+            var normalized = status.Trim();
+            if (string.Equals(normalized, "Departed", StringComparison.OrdinalIgnoreCase))
+            {
+                if (driver.Status != "Departed")
+                {
+                    driver.TotalTripsCompleted++;
+                    driver.TotalPassengersTransported += driver.PassengersOnboard;
+                    driver.DepartureTime = Google.Cloud.Firestore.Timestamp.GetCurrentTimestamp();
+                }
+                driver.Status = "Departed";
+            }
+            else if (string.Equals(normalized, "Arrived", StringComparison.OrdinalIgnoreCase))
+            {
+                driver.Status = "Arrived";
+                driver.ArrivalTime = Google.Cloud.Firestore.Timestamp.GetCurrentTimestamp();
+            }
+            else
+            {
+                driver.Status = normalized;
+            }
+
             await _db.UpdateDriverAsync(id, driver);
             return RedirectToAction("Drivers");
         }
@@ -179,7 +225,14 @@ namespace TaxiConnectAssociation.Controllers
             var auth = CheckAuth(); if (auth != null) return auth;
             var drivers = await _db.GetDriversAsync();
             var ranked = drivers
+                .Where(d => !string.Equals(d.Status, "Departed", StringComparison.OrdinalIgnoreCase)
+                         && !string.Equals(d.Status, "Arrived", StringComparison.OrdinalIgnoreCase)
+                         && !string.Equals(d.Status, "Inactive", StringComparison.OrdinalIgnoreCase))
                 .OrderByDescending(d => d.Rating * 0.5 + d.TripsToday * 0.3 + d.EarningsToday * 0.0002)
+                .ToList();
+            ViewBag.RecentTrips = drivers
+                .Where(d => string.Equals(d.Status, "Departed", StringComparison.OrdinalIgnoreCase) || string.Equals(d.Status, "Arrived", StringComparison.OrdinalIgnoreCase))
+                .OrderByDescending(d => d.DepartureTime?.ToDateTime() ?? DateTime.MinValue)
                 .ToList();
             return View(ranked);
         }
